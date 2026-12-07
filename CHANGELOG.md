@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Motion UI lifecycle
+- Corrige pausa manual/foco/hover, clones inertes, movimento reduzido, descarte e remontagem em marquee e rotator. Testes de ciclo de vida com APIs simuladas; aprovação em navegador permanece pendente.
+
 ## Não lançado — Quality 1.0
 - Corrige metadados do lockfile para a versão 1.4.0 sem mudar dependências resolvidas.
 - Referência de instalação por SHA histórico existente, sem afirmar tag ou release homologada.
