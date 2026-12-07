@@ -1,6 +1,7 @@
 import {createTimeline} from "../lib/timeline.js";
 import {mountTimeline} from "../lib/timeline-browser.js";
 import "./timeline-studio.css";
+import {mountTimelinePhotos} from "./timeline-photo.js";
 const scenes=[
  {id:"refugio",title:"Seu refúgio",description:"O silêncio de um espaço só seu."},
  {id:"tempo",title:"Seu tempo",description:"A liberdade de desacelerar."},
@@ -29,12 +30,12 @@ export function mountTimelineStudio(root){
  if(!root)return null;
  studios.get(root)?.dispose();
  const $=s=>root.querySelector(s),layers=[...root.querySelectorAll("[data-tl-shot]")],nav=[...root.querySelectorAll("[data-tl-select]")],controls=$(".vn-tl-controls"),play=$("[data-tl-play]"),range=$("[data-tl-range]"),time=$("[data-tl-time]"),title=$("[data-tl-title]"),description=$("[data-tl-description]"),number=$("[data-tl-number]"),status=$("[data-tl-status]"),light=$("[data-tl-light]");
- let chapter=-1,driver,disposed=false;
+ let chapter=-1,driver,photos,disposed=false;
  const listeners=[];
  function listen(el,type,fn){el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn));}
  function cleanup(){
   if(disposed)return;disposed=true;
-  for(const remove of listeners.splice(0))remove();driver?.dispose();
+  for(const remove of listeners.splice(0))remove();photos?.dispose();driver?.dispose();
   if(controls)controls.hidden=true;root.classList.remove("vn-tl-active");
   for(const layer of layers){layer.style.removeProperty("opacity");layer.style.removeProperty("transform");}
   light?.style.removeProperty("opacity");
@@ -66,6 +67,7 @@ export function mountTimelineStudio(root){
   listen(play,"click",()=>{if(play.getAttribute("aria-pressed")==="true")driver.pause();else{if(driver.snapshot().ended)driver.seek(0);driver.play();}});
   listen(range,"input",()=>driver.seek(Number(range.value)));
   nav.forEach(button=>listen(button,"click",()=>driver.select(button.dataset.tlSelect)));
+  photos=mountTimelinePhotos(root,{scenes,layers,driver});
   root.classList.add("vn-tl-active");controls.hidden=false;
   const api=Object.freeze({setGlobalPaused:value=>driver.setGlobalPaused(value),dispose:cleanup});studios.set(root,api);return api;
  }catch{cleanup();return null;}

@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Timeline Photo pilot
+- Importação local de fotografia por capítulo, com orçamento de canvas, descarte de resultados obsoletos, substituição/restauração de ilustração e pausa explícita. Sem upload, exportação, dependência ou novo efeito de catálogo.
+
 ## Não lançado — Timeline Visual pilot
 - Adaptador experimental de relógio e ciclo de vida no navegador, play explícito, pause fora da tela, modo manual e movimento reduzido; estúdio demonstrativo com cinco capítulos e ilustrações geométricas originais. Sem alteração do núcleo ou dos 23 efeitos, sem exportação visual.
 
