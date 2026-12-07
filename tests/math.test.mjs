@@ -10,3 +10,5 @@ test("large dt does not jump",()=>{assert.equal(stepTime(2),.05);assert.equal(st
 test("new presets",()=>{for(const preset of ["shader","model","photo"])assert.equal(normalize({preset}).preset,preset)});
 test("five chapter boundaries",()=>{assert.equal(chapterAt(.4,5),2);assert.equal(chapterAt(.99,5),4);assert.equal(chapterAt(1,5),4)});
 test("photo input restrictions",()=>{assert.equal(acceptsPhoto("image/jpeg",1024),true);assert.equal(acceptsPhoto("image/svg+xml",100),false);assert.equal(acceptsPhoto("image/png",16*1024*1024),false);assert.equal(acceptsPhoto("image/webp",0),false)});
+
+test("non-finite frame delta does not corrupt animation clock",()=>{for(const dt of [NaN,Infinity,-Infinity])assert.equal(stepTime(dt),0)});

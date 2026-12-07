@@ -33,3 +33,6 @@ mountMarquee(track,{speed:40,direction:'left',pauseOnHover:true}). The track's c
 
 ## Word rotator
 mountWordRotator(span,{words:[...],interval:2400,conjunction:'ou'}). Put the first word in the HTML as the fallback. The component sets aria-label to the full list (verify announcement on target screen readers); reduced motion keeps the first word even for show(i). Call dispose before replacing headline content/styles; original child nodes, inline style and aria-label are restored. Invalid or empty options preserve fallback; repeated mount disposes the prior instance. Do not use rotating words for critical information or interactive content.
+
+## Adaptive quality clock
+The Three.js engine samples actual frame intervals in seconds. Pass `render(0)` after deliberate clock discontinuities (resume from pause, hidden tab or offscreen scheduling); do not pass accumulated idle time. The estimator resets on zero/invalid intervals, gaps above five seconds and quality/target changes, retaining the current adaptive scale unless manual quality is selected. Positive intervals up to five seconds contribute to the estimate, including severe slow frames. Resolution limits and target thresholds are unchanged; FPS is a local sampling diagnostic, not a device benchmark. Validate on physical devices before broad adoption.
