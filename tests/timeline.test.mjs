@@ -15,3 +15,30 @@ test("player loop is opt-in and handles large finite deltas",()=>{const p=create
 test("player reduced motion stops playback and does not auto-resume",()=>{const p=createTimelinePlayer(createTimeline(spec()));p.play();p.tick(8);p.setReduced(true);assert.equal(p.playing,false);p.play();assert.equal(p.tick(10).time,8);assert.equal(p.select("lar").values.camera,1);p.setReduced(false);assert.equal(p.playing,false);p.play();assert.equal(p.tick(1).time,25)});
 test("player disposal is idempotent and prevents future state changes",()=>{const p=createTimelinePlayer(createTimeline(spec()));p.play();p.tick(3);p.dispose();p.dispose();p.play();p.seek(20);p.select("lar");assert.equal(p.tick(5).time,3);assert.equal(p.playing,false)});
 test("player rejects invalid active deltas and maintains finite state",()=>{const p=createTimelinePlayer(createTimeline(spec()));p.play();for(const v of [-1,NaN,Infinity])assert.throws(()=>p.tick(v));assert.equal(p.snapshot().time,0)});
+
+test("timeline rejects sparse chapter, track and keyframe arrays at compilation",()=>{
+ for(const mutate of [s=>s.chapters=Array(1),s=>s.tracks=Array(1),s=>s.tracks[0].keyframes=Array(1),s=>delete s.chapters[2],s=>delete s.tracks[1],s=>delete s.tracks[0].keyframes[1]]){
+  const s=spec();mutate(s);assert.throws(()=>createTimeline(s),/must not contain holes/);
+ }
+});
+test("timeline rejects inherited array entries",()=>{
+ const s=spec(),chapters=Array(1);Object.setPrototypeOf(chapters,Object.assign(Object.create(Array.prototype),{0:{id:"first",start:0}}));s.chapters=chapters;
+ assert.throws(()=>createTimeline(s),/must not contain holes/);
+});
+test("timeline rejects non-string easing without coercion",()=>{
+ let coerced=false;
+ const obj={toString(){coerced=true;return "linear"}};
+ for(const ease of [["linear"],new String("linear"),obj,null,0,true,Symbol("linear"),"constructor","__proto__","toString"]){
+  const s=spec();s.tracks[0].keyframes[1].ease=ease;assert.throws(()=>createTimeline(s),/Invalid keyframe/);
+ }
+ assert.equal(coerced,false);
+});
+test("timeline easing is detached from mutable input and defaults only when absent",()=>{
+ const s=spec();s.tracks[0].keyframes[1].ease="linear";
+ const t=createTimeline(s),before=sampleTimeline(t,15);
+ s.tracks[0].keyframes[1].ease=["smooth"];
+ s.tracks[0].keyframes[1].value=99;
+ assert.deepEqual(sampleTimeline(t,15),before);
+ assert.equal(t.tracks[0].keyframes[0].ease,"linear");
+ assert.equal(t.tracks[0].keyframes[1].ease,"linear");
+});
