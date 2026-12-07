@@ -11,10 +11,11 @@ test("TV-03: visual clock is not an output or live region and is outside the sta
  assert.equal((section.match(/\bdata-tl-time\b/g)??[]).length,1);
  assert.match(section,/<input id="vn-tl-range" data-tl-range type="range" min="0" max="30" step="\.1" value="0">/);
 });
-test("TV-03: only chapter and playback state retain intended live semantics in the pilot markup",()=>{
+test("TV-03: only discrete chapter, playback and photo state retain intended live semantics in the pilot markup",()=>{
  assert.equal((section.match(/\baria-live\s*=/g)??[]).length,1);
- assert.equal((section.match(/\brole="status"/g)??[]).length,1);
+ assert.equal((section.match(/\brole="status"/g)??[]).length,2);
  assert.match(section,/<div class="vn-tl-caption" aria-live="polite" aria-atomic="true">/);
  assert.match(section,/<p role="status" data-tl-status>Pausado<\/p>/);
+ assert.match(section,/<p role="status" data-tl-photo-status>Nenhuma fotografia selecionada\.<\/p>/);
  assert.doesNotMatch(section,/<output\b/);
 });

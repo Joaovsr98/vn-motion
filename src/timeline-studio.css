@@ -25,3 +25,11 @@
 .vn-tl-fallback{padding:18px 24px;background:#111925;color:#d5deeb;line-height:1.6}
 .vn-tl-active .vn-tl-fallback{display:none}
 @media(max-width:700px){.vn-tl-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.vn-tl-stage{aspect-ratio:4/3}.vn-tl-shot svg{object-fit:cover}.vn-tl-number{left:12px;top:12px}}
+
+/* Local photo layers share the Timeline transform and opacity. */
+.vn-tl-shot .vn-tl-local-photo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;background:#101c2a;pointer-events:none}
+.vn-tl-photo{display:grid;gap:12px;min-width:0;margin:10px 0 0;padding:16px;border:1px solid #8092ac66;border-radius:10px}
+.vn-tl-photo legend{padding:0 7px;color:#e3cc9d;font-size:13px;font-weight:700}
+.vn-tl-photo select,.vn-tl-photo input{max-width:100%;min-width:0;width:100%;background:#1b2b40;color:#f5f4ef;border:1px solid #8092ac;border-radius:8px;padding:9px}
+.vn-tl-photo input::file-selector-button{font:inherit;padding:8px;color:#101925;background:#e3cc9d;border:0;border-radius:5px}
+.vn-tl-photo p{line-height:1.55;overflow-wrap:anywhere}
