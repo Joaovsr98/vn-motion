@@ -33,3 +33,11 @@
 .vn-tl-photo select,.vn-tl-photo input{max-width:100%;min-width:0;width:100%;background:#1b2b40;color:#f5f4ef;border:1px solid #8092ac;border-radius:8px;padding:9px}
 .vn-tl-photo input::file-selector-button{font:inherit;padding:8px;color:#101925;background:#e3cc9d;border:0;border-radius:5px}
 .vn-tl-photo p{line-height:1.55;overflow-wrap:anywhere}
+
+/* One weather overlay, beneath the chapter number and separate text panel. */
+.vn-tl-weather{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;visibility:hidden}
+.vn-tl-weather[data-ready="true"]{visibility:visible}
+.vn-tl-atmosphere{display:grid;gap:12px;min-width:0;margin:10px 0 0;padding:16px;border:1px solid #8092ac66;border-radius:10px}
+.vn-tl-atmosphere legend{padding:0 7px;color:#e3cc9d;font-size:13px;font-weight:700}
+.vn-tl-atmosphere select{max-width:100%;min-width:0;width:100%;background:#1b2b40;color:#f5f4ef;border:1px solid #8092ac;border-radius:8px;padding:9px}
+.vn-tl-atmosphere p{line-height:1.55;overflow-wrap:anywhere}
