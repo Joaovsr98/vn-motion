@@ -24,15 +24,29 @@ export function visualTimeline(){
   {id:"light",reduced:0,keyframes:[{at:0,value:.1},{at:6,value:.34,ease:"smooth"},{at:12,value:.16,ease:"smooth"},{at:18,value:.3,ease:"smooth"},{at:24,value:.16,ease:"smooth"},{at:30,value:.32,ease:"smooth"}]}
  ]});
 }
+const studios=new WeakMap();
 export function mountTimelineStudio(root){
  if(!root)return null;
+ studios.get(root)?.dispose();
  const $=s=>root.querySelector(s),layers=[...root.querySelectorAll("[data-tl-shot]")],nav=[...root.querySelectorAll("[data-tl-select]")],controls=$(".vn-tl-controls"),play=$("[data-tl-play]"),range=$("[data-tl-range]"),time=$("[data-tl-time]"),title=$("[data-tl-title]"),description=$("[data-tl-description]"),number=$("[data-tl-number]"),status=$("[data-tl-status]"),light=$("[data-tl-light]");
- let chapter=-1,driver;
+ let chapter=-1,driver,disposed=false;
  const listeners=[];
  function listen(el,type,fn){el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn));}
- function cleanup(){for(const remove of listeners.splice(0))remove();driver?.dispose();controls.hidden=true;root.classList.remove("vn-tl-active");for(const layer of layers){layer.style.removeProperty("opacity");layer.style.removeProperty("transform");}light.style.removeProperty("opacity");}
+ function cleanup(){
+  if(disposed)return;disposed=true;
+  for(const remove of listeners.splice(0))remove();driver?.dispose();
+  if(controls)controls.hidden=true;root.classList.remove("vn-tl-active");
+  for(const layer of layers){layer.style.removeProperty("opacity");layer.style.removeProperty("transform");}
+  light?.style.removeProperty("opacity");
+  // Restore the first static illustration and its matching copy.
+  if(title)title.textContent=scenes[0].title;if(description)description.textContent=scenes[0].description;
+  if(number)number.textContent="01 / 05";if(range)range.value="0";if(time)time.textContent="0,0 / 30 s";
+  if(status)status.textContent="Pausado";if(play){play.textContent="Reproduzir";play.disabled=false;play.setAttribute("aria-pressed","false");}
+  nav.forEach((b,i)=>{if(i===0)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});
+  if(studios.get(root)?.dispose===cleanup)studios.delete(root);
+ }
  try{
-  if(layers.length!==scenes.length||nav.length!==scenes.length)throw Error("Incomplete Timeline markup");
+  if(layers.length!==scenes.length||nav.length!==scenes.length||![controls,play,range,time,title,description,number,status,light].every(Boolean))throw Error("Incomplete Timeline markup");
   driver=mountTimeline(root,{timeline:visualTimeline(),render(s,meta){
    layers.forEach((layer,i)=>{
     const opacity=meta.reduced?Number(i===s.chapterIndex):s.values[scenes[i].id];
@@ -52,6 +66,6 @@ export function mountTimelineStudio(root){
   listen(range,"input",()=>driver.seek(Number(range.value)));
   nav.forEach(button=>listen(button,"click",()=>driver.select(button.dataset.tlSelect)));
   root.classList.add("vn-tl-active");controls.hidden=false;
-  return {setGlobalPaused:value=>driver.setGlobalPaused(value),dispose:cleanup};
+  const api=Object.freeze({setGlobalPaused:value=>driver.setGlobalPaused(value),dispose:cleanup});studios.set(root,api);return api;
  }catch{cleanup();return null;}
 }

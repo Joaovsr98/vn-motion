@@ -25,3 +25,20 @@ test("browser Timeline starts reduced and no observer falls back to manual",()=>
 test("browser Timeline discards long gaps and resets clock on seek",()=>{const f=fixture(),p=f.mount();f.visible(true);p.play();f.frame(0);f.frame(5000);assert.equal(p.snapshot().time,0);p.seek(.5);f.frame(5500);assert.equal(p.snapshot().time,.5);f.frame(6000);assert.equal(p.snapshot().time,1);p.dispose()});
 test("browser Timeline end stops RAF and remount disposes former instance",()=>{const f=fixture(),p=f.mount();f.visible(true);p.play();p.seek(2);assert.equal(f.frames.size,0);const old=f.io;const q=f.mount();assert.equal(old.disconnected,true);p.play();assert.equal(f.frames.size,0);q.dispose();q.dispose();assert.equal(f.doc.events.get("visibilitychange").size,0);assert.equal(f.mq.events.get("change").size,0)});
 test("browser Timeline renderer failure during mount removes listeners",()=>{const f=fixture();assert.throws(()=>mountTimeline(f.root,{timeline,render(){throw Error("render")}}),/render/);assert.equal(f.io.disconnected,true);assert.equal(f.doc.events.get("visibilitychange").size,0);assert.equal(f.mq.events.get("change").size,0)});
+
+test("browser Timeline legacy preference events synchronize static samples without autoplay",()=>{
+ const f=fixture(),handlers=new Set();
+ f.mq.addEventListener=undefined;f.mq.removeEventListener=undefined;
+ f.mq.addListener=fn=>handlers.add(fn);f.mq.removeListener=fn=>handlers.delete(fn);
+ const p=f.mount();p.seek(1);assert.equal(f.last().s.values.x,1.5);assert.equal(handlers.size,1);
+ f.mq.matches=true;for(const fn of handlers)fn();assert.equal(f.last().s.values.x,0);assert.equal(f.last().m.reduced,true);
+ p.select("a");assert.equal(p.snapshot().values.x,0);p.play();assert.equal(f.frames.size,0);
+ f.mq.matches=false;for(const fn of handlers)fn();assert.equal(f.last().s.values.x,1);assert.equal(f.frames.size,0);p.dispose();assert.equal(handlers.size,0);
+});
+test("browser Timeline without preference event APIs refreshes on manual actions",()=>{
+ const f=fixture();f.mq.addEventListener=undefined;f.mq.removeEventListener=undefined;
+ const p=f.mount();p.seek(1);assert.equal(f.last().s.values.x,1.5);
+ f.mq.matches=true;p.select("b");assert.equal(f.last().s.values.x,0);assert.equal(f.last().m.reduced,true);
+ f.mq.matches=false;p.seek(0);assert.equal(f.last().s.values.x,1);assert.equal(f.last().m.reduced,false);
+ assert.equal(f.frames.size,0);p.dispose();
+});
