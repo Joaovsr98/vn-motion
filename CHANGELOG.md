@@ -1,5 +1,10 @@
 # Changelog
 
+## Não lançado — Quality 1.0
+- Corrige metadados do lockfile para a versão 1.4.0 sem mudar dependências resolvidas.
+- Referência de instalação por SHA histórico existente, sem afirmar tag ou release homologada.
+- Valida paridade do catálogo/índice e conteúdo distribuível; CI de PR sem etapa de publicação. Homologação visual, segurança e desempenho por efeito permanecem pendentes.
+
 ## 1.4.0
 - **Globo realista** (`motion-globe-earth`, `lib/globe.js`, export `vn-motion/globe`): a Terra com imagens reais da NASA (cor, luzes noturnas e máscara de água para o reflexo do sol), nuvens procedurais, atmosfera na borda, pontos pulsantes e rotas em arco que se desenham com uma luz percorrendo. A câmera voa do Atlântico até a região de foco conforme a rolagem. `setActive(id)` destaca um ponto e suas rotas, e `project(id)` dá a posição na tela para um balão. Opção `endDistance` (1,6 a 4, padrão 2,32) aproxima o enquadramento final para separar cidades vizinhas. Opção `vehicles` (`[{path:['a','b','c'],duration}]`): caminhões vistos de cima andam pelas rotas e giram conforme a direção do caminho. As texturas ficam em `textures/` (export `vn-motion/textures/*`), com créditos em `textures/CREDITS.md`.
 - **Faixa infinita** (`motion-ui-marquee`, `lib/marquee.js`): logos ou palavras rolando sem fim. Pausa com o mouse em cima, com foco, fora da tela e com movimento reduzido.

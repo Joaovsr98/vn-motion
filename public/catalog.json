@@ -3,7 +3,7 @@
   "version": "1.4.0",
   "purpose": "Internal reusable animation reference for AI coding agents. Prefer exact catalog IDs and source reuse over inventing effects. Demos are optional; read code and docs first.",
   "repository": "https://github.com/Joaovsr98/vn-motion",
-  "access": "Repositório GitHub da VN Bueno Digital (branch main). Instale fixando uma versão: npm i github:Joaovsr98/vn-motion#v1.4.0.",
+  "access": "Repositório GitHub da VN Bueno Digital (branch main). Referência histórica 1.4.0, instale fixando um commit existente após validação e com acesso autorizado: npm i github:Joaovsr98/vn-motion#63d747a4cb1acfb8a267cd56430fa28a6e0cdf75.",
   "instructions": "AGENTS.md",
   "effects": [
     {

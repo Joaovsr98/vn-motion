@@ -1,6 +1,6 @@
 # VN Motion integration
 
-Install pinned to a version: `npm i github:Joaovsr98/vn-motion#v1.4.0`. Import paths: `vn-motion/cinematic`, `vn-motion/dissolve`, `vn-motion/atmosphere`, `vn-motion/globe`, `vn-motion/marquee`, `vn-motion/word-rotator`, `vn-motion/photo-sequence`, `vn-motion/ui` (+ `vn-motion/ui.css`), `vn-motion/three`. Copying single files from `lib/` is still supported; keep a header with the source version.
+Install pinned to an existing historical 1.4.0 commit (not a release approval; authorized private repository access required): `npm i github:Joaovsr98/vn-motion#63d747a4cb1acfb8a267cd56430fa28a6e0cdf75`. Import paths: `vn-motion/cinematic`, `vn-motion/dissolve`, `vn-motion/atmosphere`, `vn-motion/globe`, `vn-motion/marquee`, `vn-motion/word-rotator`, `vn-motion/photo-sequence`, `vn-motion/ui` (+ `vn-motion/ui.css`), `vn-motion/three`. Copying single files from `lib/` is still supported; keep a header with the source version and commit.
 ## Cinematic: kart, truck, globe
 Import from vn-motion/cinematic (or copy lib/cinematic.js; no dependencies). Import mountCinematic; call mountCinematic(canvas,{preset:"truck",color:"#315577",autoplay:true}). Feed setProgress(number 0..1) from native scroll or manual slider. Call setPaused(true) for pause; dispose on cleanup. Catch initialization errors and show a static image. On motion-fallback hide canvas; on motion-restored restore it. Geometry is conceptual, not an exact fleet or map.
 ## UI
