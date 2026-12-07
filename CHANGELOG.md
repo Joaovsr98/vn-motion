@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Timeline core experimental
+- Núcleo puro de capítulos, trilhas numéricas e keyframes sincronizados, seek, player com relógio explícito, pausa, loop opcional e valores estáticos de movimento reduzido. Export experimental, sem integração visual ou alteração dos 23 efeitos.
+
 ## Não lançado — Adaptive sampling
 - Amostra quadros lentos acima de 250 ms, reinicia janelas em descontinuidades e mudanças de alvo, restaura escala manual imediatamente e protege o relógio contra deltas não finitos. Limites gráficos mantidos; desempenho físico ainda não homologado.
 

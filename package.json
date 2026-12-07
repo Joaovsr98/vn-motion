@@ -23,7 +23,8 @@
       "default": "./lib/three/engine.js"
     },
     "./catalog.json": "./public/catalog.json",
-    "./textures/*": "./textures/*"
+    "./textures/*": "./textures/*",
+    "./timeline": "./lib/timeline.js"
   },
   "files": [
     "lib",
