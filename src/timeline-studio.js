@@ -2,6 +2,7 @@ import {createTimeline} from "../lib/timeline.js";
 import {mountTimeline} from "../lib/timeline-browser.js";
 import "./timeline-studio.css";
 import {mountTimelinePhotos} from "./timeline-photo.js";
+import {mountTimelineAtmosphere} from "./timeline-atmosphere.js";
 const scenes=[
  {id:"refugio",title:"Seu refúgio",description:"O silêncio de um espaço só seu."},
  {id:"tempo",title:"Seu tempo",description:"A liberdade de desacelerar."},
@@ -22,7 +23,9 @@ export function visualTimeline(){
   ...scenes.map((s,i)=>({id:s.id,reduced:0,keyframes:keyframes(i)})),
   {id:"zoom",reduced:1,keyframes:[{at:0,value:1},{at:10,value:1.09,ease:"smooth"},{at:20,value:1.02,ease:"smooth"},{at:30,value:1.12,ease:"smooth"}]},
   {id:"pan",reduced:0,keyframes:[{at:0,value:0},{at:15,value:2,ease:"smooth"},{at:30,value:-2,ease:"smooth"}]},
-  {id:"light",reduced:0,keyframes:[{at:0,value:.1},{at:6,value:.34,ease:"smooth"},{at:12,value:.16,ease:"smooth"},{at:18,value:.3,ease:"smooth"},{at:24,value:.16,ease:"smooth"},{at:30,value:.32,ease:"smooth"}]}
+  {id:"light",reduced:0,keyframes:[{at:0,value:.1},{at:6,value:.34,ease:"smooth"},{at:12,value:.16,ease:"smooth"},{at:18,value:.3,ease:"smooth"},{at:24,value:.16,ease:"smooth"},{at:30,value:.32,ease:"smooth"}]},
+  {id:"weather",reduced:0,keyframes:[{at:0,value:.25},{at:6,value:.65,ease:"smooth"},{at:12,value:.35,ease:"smooth"},{at:18,value:.75,ease:"smooth"},{at:24,value:.4,ease:"smooth"},{at:30,value:.2,ease:"smooth"}]},
+  {id:"wind",reduced:0,keyframes:[{at:0,value:.12},{at:15,value:.35,ease:"smooth"},{at:30,value:-.1,ease:"smooth"}]}
  ]});
 }
 const studios=new WeakMap();
@@ -30,12 +33,12 @@ export function mountTimelineStudio(root){
  if(!root)return null;
  studios.get(root)?.dispose();
  const $=s=>root.querySelector(s),layers=[...root.querySelectorAll("[data-tl-shot]")],nav=[...root.querySelectorAll("[data-tl-select]")],controls=$(".vn-tl-controls"),play=$("[data-tl-play]"),range=$("[data-tl-range]"),time=$("[data-tl-time]"),title=$("[data-tl-title]"),description=$("[data-tl-description]"),number=$("[data-tl-number]"),status=$("[data-tl-status]"),light=$("[data-tl-light]");
- let chapter=-1,driver,photos,disposed=false;
+ let chapter=-1,driver,photos,atmosphere,disposed=false;
  const listeners=[];
  function listen(el,type,fn){el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn));}
  function cleanup(){
   if(disposed)return;disposed=true;
-  for(const remove of listeners.splice(0))remove();photos?.dispose();driver?.dispose();
+  for(const remove of listeners.splice(0))remove();photos?.dispose();atmosphere?.dispose();driver?.dispose();
   if(controls)controls.hidden=true;root.classList.remove("vn-tl-active");
   for(const layer of layers){layer.style.removeProperty("opacity");layer.style.removeProperty("transform");}
   light?.style.removeProperty("opacity");
@@ -48,6 +51,7 @@ export function mountTimelineStudio(root){
  }
  try{
   if(layers.length!==scenes.length||nav.length!==scenes.length||![controls,play,range,time,title,description,number,status,light].every(Boolean))throw Error("Incomplete Timeline markup");
+  atmosphere=mountTimelineAtmosphere(root);
   driver=mountTimeline(root,{timeline:visualTimeline(),render(s,meta){
    layers.forEach((layer,i)=>{
     const opacity=meta.reduced?Number(i===s.chapterIndex):s.values[scenes[i].id];
@@ -55,6 +59,7 @@ export function mountTimelineStudio(root){
     layer.style.transform="translateX("+s.values.pan+"%) scale("+s.values.zoom+")";
    });
    light.style.opacity=String(s.values.light);
+   atmosphere?.render(s,meta);
    if(chapter!==s.chapterIndex){chapter=s.chapterIndex;const scene=scenes[chapter];title.textContent=scene.title;description.textContent=scene.description;number.textContent=String(chapter+1).padStart(2,"0")+" / 05";nav.forEach((b,i)=>{if(i===chapter)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});}
    const rounded=Math.round(s.time*10)/10;
    if(Number(range.value)!==rounded)range.value=String(rounded);

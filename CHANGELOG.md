@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Timeline Atmosphere pilot
+- Neve/névoa e poeira/luz quente opcionais sincronizadas com o mesmo relógio do Timeline via renderer existente, com fallback, pausa, movimento reduzido e descarte. Sem novo shader, scheduler, dependência ou efeito de catálogo.
+
 ## Não lançado — Timeline Photo pilot
 - Importação local de fotografia por capítulo, com orçamento de canvas, descarte de resultados obsoletos, substituição/restauração de ilustração e pausa explícita. Sem upload, exportação, dependência ou novo efeito de catálogo.
 
