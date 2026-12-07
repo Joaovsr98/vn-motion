@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Adaptive sampling
+- Amostra quadros lentos acima de 250 ms, reinicia janelas em descontinuidades e mudanças de alvo, restaura escala manual imediatamente e protege o relógio contra deltas não finitos. Limites gráficos mantidos; desempenho físico ainda não homologado.
+
 ## Não lançado — Motion UI lifecycle
 - Corrige pausa manual/foco/hover, clones inertes, movimento reduzido, descarte e remontagem em marquee e rotator. Testes de ciclo de vida com APIs simuladas; aprovação em navegador permanece pendente.
 
