@@ -42,3 +42,68 @@ test("timeline easing is detached from mutable input and defaults only when abse
  assert.equal(t.tracks[0].keyframes[0].ease,"linear");
  assert.equal(t.tracks[0].keyframes[1].ease,"linear");
 });
+
+function growOnFirstRead(first,makeExtra,max){
+ const input=[first];let reads=0;
+ Object.defineProperty(input,0,{get(){
+  reads++;
+  for(let i=1;i<=max;i++)input.push(makeExtra(i));
+  return first;
+ }});
+ return {input,reads:()=>reads};
+}
+test("TL-04: chapter getter cannot extend validated compilation length",()=>{
+ const s=spec(),a=growOnFirstRead({id:"intro",start:0},i=>({id:"extra-"+i,start:i/100}),64);
+ s.chapters=a.input;const t=createTimeline(s);
+ assert.equal(a.input.length,65);assert.equal(a.reads(),1);assert.equal(t.chapters.length,1);
+ assert.equal(sampleTimeline(t,1).chapter,"intro");
+});
+test("TL-04: track getter cannot extend validated compilation length",()=>{
+ const s=spec(),a=growOnFirstRead(s.tracks[0],i=>({id:"extra-"+i,reduced:0,keyframes:[{at:0,value:0}]}),64);
+ s.tracks=a.input;const t=createTimeline(s);
+ assert.equal(a.input.length,65);assert.equal(a.reads(),1);assert.equal(t.tracks.length,1);
+ assert.deepEqual(Object.keys(sampleTimeline(t,0).values),["camera"]);
+});
+test("TL-04: keyframe getter cannot extend validated compilation length",()=>{
+ const s=spec(),a=growOnFirstRead({at:0,value:1},i=>({at:i/100,value:2}),256);
+ s.tracks[0].keyframes=a.input;const t=createTimeline(s);
+ assert.equal(a.input.length,257);assert.equal(a.reads(),1);assert.equal(t.tracks[0].keyframes.length,1);
+ assert.equal(sampleTimeline(t,3).values.camera,1);
+});
+test("TL-04: array references and validated lengths are read once",()=>{
+ for(const field of ["chapters","tracks","keyframes"]){
+  const s=spec(),owner=field==="keyframes"?s.tracks[0]:s,initial=owner[field];let refReads=0,lengthReads=0;
+  const wrapped=new Proxy(initial,{get(target,key,receiver){
+   if(key==="length"){lengthReads++;return lengthReads===1?target.length:1000;}
+   return Reflect.get(target,key,receiver);
+  }});
+  Object.defineProperty(owner,field,{get(){refReads++;return refReads===1?wrapped:Array(1000);}});
+  const t=createTimeline(s),compiled=field==="keyframes"?t.tracks[0].keyframes:t[field];
+  assert.equal(refReads,1);assert.equal(lengthReads,1);assert.equal(compiled.length,initial.length);
+ }
+});
+test("TL-04: shrinking an array during compilation still rejects missing entries",()=>{
+ const s=spec(),chapters=s.chapters,first=chapters[0];
+ Object.defineProperty(chapters,0,{get(){chapters.length=1;return first;}});
+ assert.throws(()=>createTimeline(s),/must not contain holes/);
+});
+test("TL-04: exact limits remain accepted; over-limit arrays fail before reading entries",()=>{
+ const s={duration:30,chapters:Array.from({length:64},(_,i)=>({id:"c-"+i,start:i/3})),tracks:Array.from({length:64},(_,i)=>({id:"t-"+i,reduced:0,keyframes:Array.from({length:256},(_,j)=>({at:j/10,value:j}))}))};
+ const t=createTimeline(s);assert.equal(t.chapters.length,64);assert.equal(t.tracks.length,64);assert.equal(t.tracks[63].keyframes.length,256);
+ for(const field of ["chapters","tracks","keyframes"]){
+  const copy=spec(),owner=field==="keyframes"?copy.tracks[0]:copy;let read=false;
+  const over=Array(field==="keyframes"?257:65);Object.defineProperty(over,0,{get(){read=true;throw Error("must not read");}});
+  owner[field]=over;assert.throws(()=>createTimeline(copy),RangeError);assert.equal(read,false);
+ }
+});
+test("TL-04: invalid proxy lengths are rejected before indexed reads",()=>{
+ for(const length of [NaN,Infinity,1.5,-1,"1",65]){
+  const s=spec();let read=false;
+  s.chapters=new Proxy([{id:"intro",start:0}],{get(target,key,receiver){
+   if(key==="length")return length;
+   if(key==="0")read=true;
+   return Reflect.get(target,key,receiver);
+  }});
+  assert.throws(()=>createTimeline(s),RangeError);assert.equal(read,false);
+ }
+});
