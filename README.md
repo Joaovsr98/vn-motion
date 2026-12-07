@@ -6,12 +6,12 @@
 
 ## Destaques
 
-- **Feito para produção:** cada efeito respeita `prefers-reduced-motion`, pausa fora da tela e em abas ocultas, tem imagem de reserva e libera a GPU ao desmontar.
+- **Controles previstos para produção:** os efeitos incluem mecanismos de `prefers-reduced-motion`, pausa fora da tela e em abas ocultas, fallback e descarte de recursos, conforme o módulo. A homologação por efeito permanece pendente.
 - **Leve no celular:** orçamento de pixels, menos camadas e cerca de 30 quadros por segundo em telas pequenas.
 - **Sem dependências nos efeitos nativos:** as cenas cinematográficas, a fotografia e a interface usam WebGL, CSS e SVG puros. Só o motor 3D usa Three.js.
 - **Pensado para IA:** um catálogo em JSON, regras em `AGENTS.md` e um `llms.txt` deixam um agente de código escolher o efeito certo pelo ID e integrá-lo sem adivinhar.
-- **Versionado:** instale fixando uma versão (`npm i github:Joaovsr98/vn-motion#v1.4.0`). Uma correção chega a todos os sites quando a versão é atualizada.
-- **Original:** nenhum código, fonte, imagem ou vídeo de terceiros.
+- **Versionado:** instale fixando um commit existente (`npm i github:Joaovsr98/vn-motion#63d747a4cb1acfb8a267cd56430fa28a6e0cdf75`). Cada atualização exige novo SHA e validação no site consumidor.
+- **Autoria:** efeitos próprios; dependências e texturas da NASA têm proveniência separada em `textures/CREDITS.md`. A revisão completa de licenças continua pendente.
 
 ### 3D e cinema
 
@@ -79,10 +79,10 @@ Todos os rótulos de desempenho são estimativas, não medições em aparelho.
 
 ## Usar em um site
 
-**Opção 1: instalar como dependência fixada em uma versão (recomendado).** Uma correção na biblioteca chega a todos os sites quando a versão é atualizada.
+**Opção 1: instalar como dependência fixada em um commit (recomendado após validação).** O SHA abaixo é a referência histórica de código 1.4.0, não uma tag ou release homologada. O acesso privado ao GitHub deve estar autorizado no ambiente consumidor. Não colocar tokens em URLs ou arquivos versionados.
 
 ```bash
-npm i github:Joaovsr98/vn-motion#v1.4.0
+npm i github:Joaovsr98/vn-motion#63d747a4cb1acfb8a267cd56430fa28a6e0cdf75
 ```
 
 ```js
@@ -129,7 +129,7 @@ labs/design-lab-01/  protótipo de design system que deu origem ao projeto
 Requer Node 22.
 
 ```bash
-npm install
+npm ci
 npm run dev     # estúdio local
 npm run check   # auditoria, testes e build
 ```

@@ -1,5 +1,5 @@
 # VN Motion
-> Biblioteca de movimento da VN Bueno Digital para agentes de código, versão 1.4.0. Escolha IDs exatos do catálogo e instale fixando a versão: npm i github:Joaovsr98/vn-motion#v1.4.0.
+> Biblioteca de movimento da VN Bueno Digital para agentes de código, versão 1.4.0. Escolha IDs exatos do catálogo e use um commit existente após validação e com acesso autorizado: npm i github:Joaovsr98/vn-motion#63d747a4cb1acfb8a267cd56430fa28a6e0cdf75.
 
 - [Regras para agentes](https://github.com/Joaovsr98/vn-motion/blob/main/AGENTS.md)
 - [Catálogo completo](https://github.com/Joaovsr98/vn-motion/blob/main/public/catalog.json)
