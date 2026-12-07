@@ -41,3 +41,14 @@
 .vn-tl-atmosphere legend{padding:0 7px;color:#e3cc9d;font-size:13px;font-weight:700}
 .vn-tl-atmosphere select{max-width:100%;min-width:0;width:100%;background:#1b2b40;color:#f5f4ef;border:1px solid #8092ac;border-radius:8px;padding:9px}
 .vn-tl-atmosphere p{line-height:1.55;overflow-wrap:anywhere}
+
+/* Export-only surface has layout for the existing low-level GL renderer;
+   it is never visible, focusable or part of the interactive preview. */
+.vn-tl-export-weather{position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none;display:block}
+.vn-tl-export{display:grid;gap:12px;min-width:0;margin:10px 0 0;padding:16px;border:1px solid #8092ac66;border-radius:10px}
+.vn-tl-export legend{padding:0 7px;color:#e3cc9d;font-size:13px;font-weight:700}
+.vn-tl-export select{max-width:100%;min-width:0;width:100%;background:#1b2b40;color:#f5f4ef;border:1px solid #8092ac;border-radius:8px;padding:9px}
+.vn-tl-export p{line-height:1.55;overflow-wrap:anywhere}
+.vn-tl-export button[aria-disabled="true"]{opacity:.55;cursor:default}
+.vn-tl-export a{color:#e3cc9d;text-underline-offset:4px;padding:10px 4px;overflow-wrap:anywhere}
+.vn-tl-export a[hidden]{display:none}
