@@ -1,0 +1,27 @@
+/* Isolated VN Timeline pilot; no global style overrides. */
+#timeline-studio{scroll-margin-top:80px}
+.vn-tl{margin-top:32px;display:grid;gap:1px;background:#ffffff20;border:1px solid #ffffff20;border-radius:16px;overflow:hidden}
+.vn-tl-stage{position:relative;isolation:isolate;aspect-ratio:16/9;min-height:180px;overflow:hidden;background:#101c2a}
+.vn-tl-shot{position:absolute;inset:0;opacity:0;transform-origin:center;pointer-events:none}
+.vn-tl-shot:first-child{opacity:1}
+.vn-tl-shot svg{width:100%;height:100%;display:block}
+.vn-tl-light{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 76% 22%,#fff1c7aa,transparent 65%);pointer-events:none}
+.vn-tl-number{position:absolute;left:20px;top:18px;font:12px monospace;color:#f7f4eb;background:#0b1425;padding:9px 12px;border-radius:8px}
+.vn-tl-caption{padding:clamp(20px,4vw,40px);background:#121b2a;color:#f6f4ef}
+.vn-tl-caption h3{font-size:clamp(28px,5vw,56px);margin:0 0 8px;letter-spacing:-.05em}
+.vn-tl-caption p{margin:0;color:#ccd6e4;line-height:1.5}
+.vn-tl-controls{background:#111925;padding:clamp(16px,3vw,28px);display:grid;gap:14px;min-width:0}
+.vn-tl-controls[hidden]{display:none}
+.vn-tl-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vn-tl-controls button{min-height:44px;background:#1b2b40;border:1px solid #8092ac;color:#f5f4ef;border-radius:9px;padding:10px 14px;white-space:normal}
+.vn-tl-controls button[aria-current=step],.vn-tl-controls [data-tl-play]{background:#e3cc9d;color:#101925;border-color:#e3cc9d}
+.vn-tl-controls button:disabled{opacity:.6;cursor:default}
+.vn-tl-controls input{width:100%;min-height:32px;accent-color:#e3cc9d}
+.vn-tl-chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.vn-tl-chapters button{text-align:left;font-size:13px;overflow-wrap:anywhere}
+.vn-tl-chapters span{display:block;font:11px monospace;margin-bottom:5px}
+.vn-tl-time-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.vn-tl-controls label,.vn-tl-controls [data-tl-time],.vn-tl-controls p{font-size:13px;color:#d5deeb;margin:0}
+.vn-tl-fallback{padding:18px 24px;background:#111925;color:#d5deeb;line-height:1.6}
+.vn-tl-active .vn-tl-fallback{display:none}
+@media(max-width:700px){.vn-tl-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.vn-tl-stage{aspect-ratio:4/3}.vn-tl-shot svg{object-fit:cover}.vn-tl-number{left:12px;top:12px}}
