@@ -24,7 +24,8 @@
     },
     "./catalog.json": "./public/catalog.json",
     "./textures/*": "./textures/*",
-    "./timeline": "./lib/timeline.js"
+    "./timeline": "./lib/timeline.js",
+    "./timeline-browser": "./lib/timeline-browser.js"
   },
   "files": [
     "lib",

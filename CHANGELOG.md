@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Timeline Visual pilot
+- Adaptador experimental de relógio e ciclo de vida no navegador, play explícito, pause fora da tela, modo manual e movimento reduzido; estúdio demonstrativo com cinco capítulos e ilustrações geométricas originais. Sem alteração do núcleo ou dos 23 efeitos, sem exportação visual.
+
 ## Não lançado — Timeline core experimental
 - Núcleo puro de capítulos, trilhas numéricas e keyframes sincronizados, seek, player com relógio explícito, pausa, loop opcional e valores estáticos de movimento reduzido. Export experimental, sem integração visual ou alteração dos 23 efeitos.
 
