@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {exportPlan,coverRect,encodePNG,EXPORT_MAX_BYTES} from "../src/timeline-render.js";
-import {collectFrameArchive} from "../src/timeline-export.js";
+import {collectFrameArchive,mountTimelineExport} from "../src/timeline-export.js";
 import {crc32} from "../src/zip.mjs";
 const plan=(kind="sequence",orientation="horizontal",seconds=0)=>exportPlan({kind,orientation,seconds,duration:30});
 test("Export fixed dimensions and exact frame timestamps, no inclusive duplicate at end",()=>{
@@ -54,4 +54,41 @@ test("PNG encoder handles cancellation, null and success without publishing stal
  await assert.rejects(encodePNG({toBlob(fn){fn(null);}},signal),/codificar/);
  const controller=new AbortController();let callback;const result=encodePNG({toBlob(fn){callback=fn;}},controller.signal);
  controller.abort();await assert.rejects(result,/cancelada/);callback(blob);
+});
+
+test("Timeline export rejects PNG and ZIP clicks while a photo is loading",async()=>{
+ const events=new Map();
+ const element=()=>({
+  attrs:new Map(),textContent:"",
+  addEventListener(type,callback){events.set(this,callback);},
+  setAttribute(name,value){this.attrs.set(name,value);},
+  removeAttribute(name){this.attrs.delete(name);}
+ });
+ const nodes=Object.fromEntries(["orientation","kind","start","cancel","status","link","photo-hint"].map(name=>[name,element()]));
+ nodes["photo-hint"].id="photo-hint";
+ nodes.orientation.value="horizontal";
+ const root={
+  ownerDocument:{defaultView:{},addEventListener(){}},
+  querySelector(selector){return nodes[selector.slice("[data-tl-export-".length,-1)]??(selector==="[data-tl-weather-preset]"?{value:"none"}:null);}
+ };
+ let captures=0;
+ const exporter=mountTimelineExport(root,{timeline:{duration:30},driver:{
+  pause(){},snapshot(){captures++;throw Error("Capture attempted");}
+ }});
+ exporter.setPhotoPending(true);
+ assert.equal(nodes.start.attrs.get("aria-disabled"),"true");
+ assert.equal(nodes.start.attrs.get("aria-describedby"),"photo-hint");
+ assert.equal(nodes.cancel.attrs.get("aria-disabled"),"true");
+ assert.equal(nodes["photo-hint"].hidden,false);
+ for(const kind of ["png","sequence"]){
+  nodes.kind.value=kind;
+  await events.get(nodes.start)();
+ }
+ assert.equal(captures,0);
+ exporter.setPhotoPending(false);
+ assert.equal(nodes.start.attrs.get("aria-disabled"),"false");
+ assert.equal(nodes.start.attrs.has("aria-describedby"),false);
+ assert.equal(nodes["photo-hint"].hidden,true);
+ await events.get(nodes.start)();
+ assert.equal(captures,1);
 });

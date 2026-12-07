@@ -74,8 +74,8 @@ export function mountTimelineStudio(root){
   listen(play,"click",()=>{if(play.getAttribute("aria-pressed")==="true")driver.pause();else{if(driver.snapshot().ended)driver.seek(0);driver.play();}});
   listen(range,"input",()=>driver.seek(Number(range.value)));
   nav.forEach(button=>listen(button,"click",()=>driver.select(button.dataset.tlSelect)));
-  photos=mountTimelinePhotos(root,{scenes,layers,driver});
   exporter=mountTimelineExport(root,{scenes,layers,timeline,driver});
+  photos=mountTimelinePhotos(root,{scenes,layers,driver,onPendingChange:value=>exporter?.setPhotoPending(value)});
   root.classList.add("vn-tl-active");controls.hidden=false;
   const api=Object.freeze({setGlobalPaused:value=>driver.setGlobalPaused(value),dispose:cleanup});studios.set(root,api);return api;
  }catch{cleanup();return null;}
