@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Timeline Export raster pilot
+- PNG de quadro atual e ZIP de 48 quadros em tempo fixo, horizontal/vertical, reaproveitando composição e atmosfera. Sem MP4, áudio, upload, dependências ou novo efeito de catálogo.
+
 ## Não lançado — Timeline Atmosphere pilot
 - Neve/névoa e poeira/luz quente opcionais sincronizadas com o mesmo relógio do Timeline via renderer existente, com fallback, pausa, movimento reduzido e descarte. Sem novo shader, scheduler, dependência ou efeito de catálogo.
 

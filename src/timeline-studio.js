@@ -3,6 +3,7 @@ import {mountTimeline} from "../lib/timeline-browser.js";
 import "./timeline-studio.css";
 import {mountTimelinePhotos} from "./timeline-photo.js";
 import {mountTimelineAtmosphere} from "./timeline-atmosphere.js";
+import {mountTimelineExport} from "./timeline-export.js";
 const scenes=[
  {id:"refugio",title:"Seu refúgio",description:"O silêncio de um espaço só seu."},
  {id:"tempo",title:"Seu tempo",description:"A liberdade de desacelerar."},
@@ -33,12 +34,12 @@ export function mountTimelineStudio(root){
  if(!root)return null;
  studios.get(root)?.dispose();
  const $=s=>root.querySelector(s),layers=[...root.querySelectorAll("[data-tl-shot]")],nav=[...root.querySelectorAll("[data-tl-select]")],controls=$(".vn-tl-controls"),play=$("[data-tl-play]"),range=$("[data-tl-range]"),time=$("[data-tl-time]"),title=$("[data-tl-title]"),description=$("[data-tl-description]"),number=$("[data-tl-number]"),status=$("[data-tl-status]"),light=$("[data-tl-light]");
- let chapter=-1,driver,photos,atmosphere,disposed=false;
+ let chapter=-1,driver,photos,atmosphere,exporter,disposed=false;
  const listeners=[];
  function listen(el,type,fn){el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn));}
  function cleanup(){
   if(disposed)return;disposed=true;
-  for(const remove of listeners.splice(0))remove();photos?.dispose();atmosphere?.dispose();driver?.dispose();
+  for(const remove of listeners.splice(0))remove();exporter?.dispose();photos?.dispose();atmosphere?.dispose();driver?.dispose();
   if(controls)controls.hidden=true;root.classList.remove("vn-tl-active");
   for(const layer of layers){layer.style.removeProperty("opacity");layer.style.removeProperty("transform");}
   light?.style.removeProperty("opacity");
@@ -52,7 +53,8 @@ export function mountTimelineStudio(root){
  try{
   if(layers.length!==scenes.length||nav.length!==scenes.length||![controls,play,range,time,title,description,number,status,light].every(Boolean))throw Error("Incomplete Timeline markup");
   atmosphere=mountTimelineAtmosphere(root);
-  driver=mountTimeline(root,{timeline:visualTimeline(),render(s,meta){
+  const timeline=visualTimeline();
+  driver=mountTimeline(root,{timeline,render(s,meta){
    layers.forEach((layer,i)=>{
     const opacity=meta.reduced?Number(i===s.chapterIndex):s.values[scenes[i].id];
     layer.style.opacity=String(opacity);
@@ -73,6 +75,7 @@ export function mountTimelineStudio(root){
   listen(range,"input",()=>driver.seek(Number(range.value)));
   nav.forEach(button=>listen(button,"click",()=>driver.select(button.dataset.tlSelect)));
   photos=mountTimelinePhotos(root,{scenes,layers,driver});
+  exporter=mountTimelineExport(root,{scenes,layers,timeline,driver});
   root.classList.add("vn-tl-active");controls.hidden=false;
   const api=Object.freeze({setGlobalPaused:value=>driver.setGlobalPaused(value),dispose:cleanup});studios.set(root,api);return api;
  }catch{cleanup();return null;}
