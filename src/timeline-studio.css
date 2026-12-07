@@ -20,7 +20,8 @@
 .vn-tl-chapters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .vn-tl-chapters button{text-align:left;font-size:13px;overflow-wrap:anywhere}
 .vn-tl-chapters span{display:block;font:11px monospace;margin-bottom:5px}
-.vn-tl-controls label,.vn-tl-controls output,.vn-tl-controls p{font-size:13px;color:#d5deeb;margin:0}
+.vn-tl-time-row{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.vn-tl-controls label,.vn-tl-controls [data-tl-time],.vn-tl-controls p{font-size:13px;color:#d5deeb;margin:0}
 .vn-tl-fallback{padding:18px 24px;background:#111925;color:#d5deeb;line-height:1.6}
 .vn-tl-active .vn-tl-fallback{display:none}
 @media(max-width:700px){.vn-tl-chapters{grid-template-columns:repeat(2,minmax(0,1fr))}.vn-tl-stage{aspect-ratio:4/3}.vn-tl-shot svg{object-fit:cover}.vn-tl-number{left:12px;top:12px}}

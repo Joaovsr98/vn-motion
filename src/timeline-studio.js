@@ -57,7 +57,8 @@ export function mountTimelineStudio(root){
    if(chapter!==s.chapterIndex){chapter=s.chapterIndex;const scene=scenes[chapter];title.textContent=scene.title;description.textContent=scene.description;number.textContent=String(chapter+1).padStart(2,"0")+" / 05";nav.forEach((b,i)=>{if(i===chapter)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");});}
    const rounded=Math.round(s.time*10)/10;
    if(Number(range.value)!==rounded)range.value=String(rounded);
-   time.textContent=rounded.toFixed(1).replace(".",",")+" / 30 s";
+   const clockText=rounded.toFixed(1).replace(".",",")+" / 30 s";
+   if(time.textContent!==clockText)time.textContent=clockText;
    const text=meta.reduced?"Movimento reduzido · navegação manual":!meta.available?"Modo manual · relógio indisponível":meta.playing?"Em reprodução":s.ended?"Sequência concluída":"Pausado";
    if(status.textContent!==text)status.textContent=text;
    play.disabled=!meta.canPlay;play.textContent=meta.playing?"Pausar":s.ended?"Reproduzir novamente":"Reproduzir";play.setAttribute("aria-pressed",String(meta.playing));
