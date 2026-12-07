@@ -1,5 +1,8 @@
 # Changelog
 
+## Não lançado — Timeline Export 0.1.1
+- Mostra miniatura, nome e estado da fotografia do capítulo selecionado. Bloqueia o início de PNG e ZIP enquanto a importação estiver pendente, preservando a captura de exportações já em andamento.
+
 ## Não lançado — Timeline Export raster pilot
 - PNG de quadro atual e ZIP de 48 quadros em tempo fixo, horizontal/vertical, reaproveitando composição e atmosfera. Sem MP4, áudio, upload, dependências ou novo efeito de catálogo.
 

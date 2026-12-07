@@ -75,26 +75,79 @@ export function createPhotoSlots({ids,prepare,attach}){
  });
  return api;
 }
-export function mountTimelinePhotos(root,{scenes,layers,driver}){
+export function mountTimelinePhotos(root,{scenes,layers,driver,onPendingChange=()=>{}}){
  const select=root.querySelector("[data-tl-photo-chapter]"),input=root.querySelector("[data-tl-photo-file]"),remove=root.querySelector("[data-tl-photo-remove]"),status=root.querySelector("[data-tl-photo-status]");
- if(![select,input,remove,status].every(Boolean))return null;
+ const thumbnail=root.querySelector("[data-tl-photo-thumbnail]"),filename=root.querySelector("[data-tl-photo-name]"),state=root.querySelector("[data-tl-photo-state]");
+ if(![select,input,remove,status,thumbnail,filename,state].every(Boolean))return null;
  const doc=root.ownerDocument,ids=scenes.map(s=>s.id),byId=new Map(scenes.map((s,i)=>[s.id,{title:s.title,layer:layers[i]}]));
  const bank=createPhotoSlots({ids,prepare:(file,signal)=>prepareLocalPhoto(file,{document:doc,signal}),attach:(id,node)=>byId.get(id).layer.append(node)});
- let dead=false;
+ const names=new Map(),errors=new Map();
+ const preview=thumbnail.getContext("2d");
+ let dead=false,pending=null,shown=null;
  function note(text){if(!dead&&status.textContent!==text)status.textContent=text;}
- function refresh(){if(!dead)remove.disabled=!bank.has(select.value)&&!bank.isPending(select.value);}
- function selected(){refresh();}
+ function showThumbnail(source){
+  if(source===shown)return;
+  shown=source;
+  thumbnail.hidden=!source||!preview;
+  if(!preview)return;
+  preview.clearRect(0,0,thumbnail.width,thumbnail.height);
+  if(source){
+   const scale=Math.min(thumbnail.width/source.width,thumbnail.height/source.height);
+   const w=source.width*scale,h=source.height*scale;
+   preview.drawImage(source,(thumbnail.width-w)/2,(thumbnail.height-h)/2,w,h);
+  }
+ }
+ function refresh(){
+  if(dead)return;
+  const id=select.value,loading=pending?.id===id,hasPhoto=bank.has(id);
+  const rejectedName=errors.get(id);
+  const name=loading?pending.name:names.get(id)??rejectedName;
+  remove.disabled=!hasPhoto&&!loading;
+  filename.textContent=name??"Nenhum arquivo selecionado";
+  state.textContent=loading
+   ? hasPhoto?"Carregando · foto anterior mantida":"Carregando"
+   : rejectedName!==undefined
+    ? hasPhoto?"Falha ao carregar · foto anterior mantida":"Falha ao carregar · ilustração original"
+    : hasPhoto?"Foto aplicada":"Ilustração original";
+  showThumbnail(hasPhoto?byId.get(id).layer.querySelector("canvas.vn-tl-local-photo"):null);
+  onPendingChange(pending!==null);
+ }
  async function change(){
   const file=input.files?.[0],id=select.value;input.value="";
   if(dead||!file||!byId.has(id))return;
-  const title=byId.get(id).title;driver.pause();driver.select(id);
+  const title=byId.get(id).title;
+  errors.delete(id);
+  const request={id,name:file.name};
+  pending=request;
+  refresh();
+  driver.pause();driver.select(id);
   note("Preparando fotografia de "+title+".");
-  const task=bank.replace(id,file);refresh();
-  try{if(await task==="applied")note("Fotografia local aplicada: "+title+".");}
-  catch(error){note(error instanceof Error?error.message:"Não foi possível abrir a imagem.");}
-  finally{refresh();}
+  try{
+   if(await bank.replace(id,file)==="applied"&&pending===request){
+    names.set(id,file.name);
+    note("Fotografia local aplicada: "+title+".");
+   }
+  }catch(error){
+   if(pending!==request)return;
+   errors.set(id,file.name);
+   const message=error instanceof Error?error.message:"Não foi possível abrir a imagem.";
+   note(title+": "+message+(bank.has(id)?" Foto anterior mantida.":""));
+  }finally{if(pending===request){pending=null;refresh();}}
  }
- function clear(){const id=select.value;if(dead||!byId.has(id))return;bank.remove(id);note("Ilustração original restaurada: "+byId.get(id).title+".");refresh();}
- select.addEventListener("change",selected);input.addEventListener("change",change);remove.addEventListener("click",clear);refresh();
- return Object.freeze({dispose(){if(dead)return;dead=true;select.removeEventListener("change",selected);input.removeEventListener("change",change);remove.removeEventListener("click",clear);bank.dispose();input.value="";select.value=ids[0];remove.disabled=true;status.textContent="Nenhuma fotografia selecionada."; }});
+ function clear(){
+  const id=select.value;
+  if(dead||!byId.has(id))return;
+  bank.remove(id);
+  if(pending?.id===id)pending=null;
+  names.delete(id);errors.delete(id);
+  note("Ilustração original restaurada: "+byId.get(id).title+".");refresh();
+ }
+ select.addEventListener("change",refresh);input.addEventListener("change",change);remove.addEventListener("click",clear);refresh();
+ return Object.freeze({dispose(){
+  if(dead)return;
+  select.removeEventListener("change",refresh);input.removeEventListener("change",change);remove.removeEventListener("click",clear);
+  bank.dispose();pending=null;names.clear();errors.clear();
+  input.value="";select.value=ids[0];refresh();
+  status.textContent="Nenhuma fotografia selecionada.";dead=true;
+ }});
 }

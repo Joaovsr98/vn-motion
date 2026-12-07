@@ -20,21 +20,29 @@ export async function collectFrameArchive({plan,preset,sourceKinds,renderPNG,sig
  return new Blob([makeZip(files)],{type:"application/zip"});
 }
 export function mountTimelineExport(root,{scenes,layers,timeline,driver}){
- const $=s=>root.querySelector(s),orientation=$("[data-tl-export-orientation]"),kind=$("[data-tl-export-kind]"),start=$("[data-tl-export-start]"),cancel=$("[data-tl-export-cancel]"),status=$("[data-tl-export-status]"),link=$("[data-tl-export-link]"),weather=$("[data-tl-weather-preset]");
+ const $=s=>root.querySelector(s),orientation=$("[data-tl-export-orientation]"),kind=$("[data-tl-export-kind]"),start=$("[data-tl-export-start]"),cancel=$("[data-tl-export-cancel]"),status=$("[data-tl-export-status]"),link=$("[data-tl-export-link]"),weather=$("[data-tl-weather-preset]"),photoHint=$("[data-tl-export-photo-hint]");
  if(![orientation,kind,start,cancel,status,link,weather].every(Boolean))return null;
  const doc=root.ownerDocument,win=doc.defaultView;
- let dead=false,job=null,downloadURL=null;
+ let dead=false,job=null,downloadURL=null,photoPending=false;
  function note(message){if(!dead&&status.textContent!==message)status.textContent=message;}
  function revoke(){if(downloadURL){win.URL.revokeObjectURL(downloadURL);downloadURL=null;}link.hidden=true;link.removeAttribute("href");link.removeAttribute("download");}
- function busy(value){start.setAttribute("aria-disabled",String(value));cancel.setAttribute("aria-disabled",String(!value));}
+ function refresh(){
+  start.setAttribute("aria-disabled",String(!!job||photoPending));
+  cancel.setAttribute("aria-disabled",String(!job));
+  if(photoHint){
+   photoHint.hidden=!photoPending;
+   if(photoPending)start.setAttribute("aria-describedby",photoHint.id);
+   else start.removeAttribute("aria-describedby");
+  }
+ }
  function stop(){job?.abort();}
  function visibility(){if(doc.hidden)stop();}
  async function run(){
-  if(dead||job)return;
+  if(dead||job||photoPending)return;
   const controller=new AbortController();job=controller;
   let sources=[],renderer;
   try{
-   revoke();busy(true);
+   revoke();refresh();
    driver.pause();
    const plan=exportPlan({kind:kind.value,orientation:orientation.value,seconds:driver.snapshot().time,duration:timeline.duration}),preset=weather.value;
    sources=captureTimelineSources(layers,doc);
@@ -49,9 +57,16 @@ export function mountTimelineExport(root,{scenes,layers,timeline,driver}){
    note(plan.kind==="png"?"Quadro PNG pronto para baixar.":"ZIP com 48 quadros PNG e manifesto pronto para baixar.");
   }catch(error){if(!dead&&job===controller)note(controller.signal.aborted?"Exportação cancelada.":error instanceof Error?error.message:"Falha na exportação.");}
   finally{
-   try{renderer?.dispose();}finally{releaseTimelineSources(sources);if(job===controller){job=null;if(!dead)busy(false);}}
+   try{renderer?.dispose();}finally{releaseTimelineSources(sources);if(job===controller){job=null;if(!dead)refresh();}}
   }
  }
- start.addEventListener("click",run);cancel.addEventListener("click",stop);doc.addEventListener("visibilitychange",visibility);busy(false);
- return Object.freeze({dispose(){if(dead)return;dead=true;stop();start.removeEventListener("click",run);cancel.removeEventListener("click",stop);doc.removeEventListener("visibilitychange",visibility);revoke();orientation.value="horizontal";kind.value="png";busy(false);status.textContent="Nenhuma exportação preparada."; }});
+ start.addEventListener("click",run);cancel.addEventListener("click",stop);doc.addEventListener("visibilitychange",visibility);refresh();
+ return Object.freeze({
+  setPhotoPending(value){if(dead||photoPending===value)return;photoPending=value;refresh();},
+  dispose(){
+   if(dead)return;dead=true;stop();job=null;photoPending=false;
+   start.removeEventListener("click",run);cancel.removeEventListener("click",stop);doc.removeEventListener("visibilitychange",visibility);
+   revoke();orientation.value="horizontal";kind.value="png";refresh();status.textContent="Nenhuma exportação preparada.";
+  }
+ });
 }
