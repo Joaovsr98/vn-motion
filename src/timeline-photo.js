@@ -102,7 +102,11 @@ export function mountTimelinePhotos(root,{scenes,layers,driver,onPendingChange=(
   const id=select.value,loading=pending?.id===id,hasPhoto=bank.has(id);
   const rejectedName=errors.get(id);
   const name=loading?pending.name:names.get(id)??rejectedName;
+  // Desabilitar o botão focado mandaria o foco para o BODY (issue #13): devolve ao seletor
+  // do capítulo, e só nesse caso, para não tirar o foco de quem está em outro controle.
+  const focused=doc.activeElement===remove;
   remove.disabled=!hasPhoto&&!loading;
+  if(focused&&remove.disabled)select.focus({preventScroll:true});
   filename.textContent=name??"Nenhum arquivo selecionado";
   state.textContent=loading
    ? hasPhoto?"Carregando · foto anterior mantida":"Carregando"
